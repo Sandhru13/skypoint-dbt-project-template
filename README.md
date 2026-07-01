@@ -95,7 +95,48 @@ Per-model config: `materialized: table`, `database:` = your destination **catalo
 - The filename (minus `.sql`) is the model name and must match the `name:` in `models.yml`.
 
 ### `seeds/`, `snapshots/`, `analyses/`, `tests/`
-Optional. Standard dbt directories. Keep them (even empty, with a `.gitkeep`) so the structure is consistent.
+Optional standard dbt directories. Keep them (even empty, with a `.gitkeep`) so the structure is consistent. `tests/` holds **singular tests** — see §4a.
+
+---
+
+## 4a. Testing — where tests live
+
+dbt has **two kinds of tests**, in **two different places**:
+
+### 1) Generic / column tests → in your YAML (`models/models.yml`)
+The built-ins (`not_null`, `unique`, `accepted_values`, `relationships`) go **under each model's columns** — not as separate files:
+
+```yaml
+models:
+  - name: dim_customers
+    config:
+      materialized: table
+      database: <your_catalog>_main
+      schema: dim_customers
+    columns:
+      - name: customer_id
+        tests:
+          - unique
+          - not_null
+      - name: email
+        tests:
+          - not_null
+```
+
+### 2) Singular / custom-SQL tests → in the `tests/` folder
+A singular test is a **`.sql` file in `tests/`** that returns the rows that **should NOT exist**.
+If it returns **0 rows the test passes**; if it returns **any rows it fails**. Example (included in this repo as `tests/assert_no_future_created_at.sql`):
+
+```sql
+-- tests/assert_no_future_created_at.sql — fails if any customer has a future created_at
+select
+    customer_id,
+    created_at
+from {{ ref('dim_customers') }}
+where created_at > current_timestamp()
+```
+
+**How Skypoint runs them:** after `dbt run`, the runner executes `dbt test --target <env> --model +<model>`, so both kinds run automatically for the model you execute. Results (pass / fail / error per test) appear under the **"DBT Tests"** tab in the UI.
 
 ---
 
@@ -172,7 +213,8 @@ To create a brand-new repo from nothing, produce **exactly** these files with th
 - [ ] `models/marts/*.sql` — build on staging via `{{ ref(...) }}`.
 - [ ] `packages.yml` (`packages: []` if none).
 - [ ] `.gitignore` with `target/`, `dbt_packages/`, `logs/`.
-- [ ] Empty `seeds/`, `snapshots/`, `analyses/`, `tests/` (with `.gitkeep`).
+- [ ] `seeds/`, `snapshots/`, `analyses/` (empty is fine, with `.gitkeep`).
+- [ ] `tests/` — add singular `.sql` tests here (see §4a); add column/generic tests under model columns in `models/models.yml`.
 - [ ] Commit and push to a branch (e.g. `main`).
 - [ ] In Skypoint: set the **HTTPS repo URL**, the **branch**, paste the **GitHub PAT** (§7), **Validate**, **Connect**, **Run**.
 
