@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  # A "source" is your raw/bronze data that already exists in the destination.
+  # database = the CATALOG, schema = the SCHEMA that holds the raw tables.
+  - name: raw                                   # logical name you reference as source('raw', ...)
+    database: <your_catalog>_main               # e.g. acme_sandbox_main   (catalog, usually <name>_main)
+    schema: <your_source_schema>                # e.g. acme_sandbox         (schema holding raw tables)
+    tables:
+      - name: customers                         # source('raw','customers')
+        identifier: raw_customers               # actual table name in the source schema
+      - name: orders
+        identifier: raw_orders

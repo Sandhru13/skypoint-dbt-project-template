@@ -1,0 +1,3 @@
+# dbt package dependencies. Leave the list empty if you have none.
+# The runner runs `dbt deps` automatically when this file (or dependencies.yml) exists.
+packages: []

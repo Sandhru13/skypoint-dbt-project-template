@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  # Each model materializes as a TABLE in the destination CATALOG, into its OWN
+  # schema (via the generate_schema_name macro). Keep `database` = your catalog.
+  - name: stg_customers
+    config:
+      materialized: table
+      database: <your_catalog>_main             # destination catalog (same as source catalog)
+      schema: stg_customers                     # this model's own destination schema
+  - name: dim_customers
+    config:
+      materialized: table
+      database: <your_catalog>_main
+      schema: dim_customers

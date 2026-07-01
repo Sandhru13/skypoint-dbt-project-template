@@ -1,0 +1,24 @@
+# ==========================================================================
+# dbt_project.yml  —  MUST live at the REPOSITORY ROOT (not in a subfolder).
+# The Skypoint runner clones your repo and looks for this file at the root.
+# ==========================================================================
+name: 'default'            # keep as 'default'
+version: '1.0.0'
+config-version: 2
+
+# The profile name MUST be 'default'. The Skypoint runner generates a
+# profiles.yml at run time whose profile is called 'default' (with the
+# Databricks/Snowflake connection + target injected per environment).
+profile: 'default'
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
